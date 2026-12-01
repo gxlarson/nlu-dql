@@ -55,43 +55,6 @@ Methods of `Corpus`, and so also of query results:
 Distributions are `Counter`s, so `.most_common(10)` works. Diversity takes time
 quadratic in class size: about 20 seconds for a single class of 12,000 samples.
 
-## Where the paper leaves room for interpretation
-
-* **Wildcards** match one or more tokens in a slot value ("any token(s)
-  followed by"), but zero or more in a string, so slot sequences also match
-  adjacent slots.
-* **`{ * * } < 2`** includes samples with no slots, consistent with
-  `{ * * } = 0`. The paper's prose suggests "at least one"; for that, write
-  `{ * * } and { * * } < 2`.
-* **Matching is case-insensitive**, as the paper's `GetWeather` / `getweather`
-  and `UBUNTUVERSION` examples imply. `Corpus(..., case_sensitive=True)` makes
-  tokens and regexes (not slot or intent names) case-sensitive.
-* **`sortby:length`** is longest first, as in Table 1; `sortby:slots` is likewise
-  descending.
-* **Precedence** is `not`, `and`, `or`. Parentheses are an addition.
-* **Regexes** must match a whole slot value. They may also be used as a query on
-  their own, matching anywhere in the text (an addition).
-* **Similarity** compares a whole slot value, or within a longer string, spans
-  with the same number of tokens. The paper leaves the function to the user; the
-  default is `difflib` ratio >= 0.8.
-* **Backslash escapes** for literal braces, quotes, etc. are an addition.
-* Section 5.5's `'"forecast" -> not getweather"'` has a stray final quote, and is
-  rejected as a syntax error.
-
-Corpus tools:
-
-* **Diversity** follows the printed formula, which counts pairs of a sample with
-  itself. Table 2 is mostly closer to `include_self=False`.
-* **Multi-label samples** belong to each of their classes. On ATIS this gives
-  Table 2's 18 intents and 0.297 TTR.
-* **Coverage** averages over the classes present in both corpora, since the
-  maximum is undefined for the rest. A test-only class does not lower it.
-* **n-gram orders longer than both samples** contribute zero similarity, so
-  samples shorter than `n` are at nonzero distance even from themselves.
-* **tf-idf** is raw count * ln(classes / classes with the token), which
-  reproduces Figure 9. Adjacent slots in contexts are shown as slot names, and
-  sentence boundaries as `_BOS_`/`_EOS_`, as in Figure 7.
-
 ## Tests
 
 `python -m pytest` covers all of Table 1 and the section 2 examples.
@@ -110,28 +73,10 @@ If you use this toolkit, please cite the paper:
     author = "Larson, Stefan  and
       Guldan, Eric  and
       Leach, Kevin",
-    editor = "Calzolari, Nicoletta  and
-      B{\'e}chet, Fr{\'e}d{\'e}ric  and
-      Blache, Philippe  and
-      Choukri, Khalid  and
-      Cieri, Christopher  and
-      Declerck, Thierry  and
-      Goggi, Sara  and
-      Isahara, Hitoshi  and
-      Maegaard, Bente  and
-      Mariani, Joseph  and
-      Mazo, H{\'e}l{\`e}ne  and
-      Moreno, Asuncion  and
-      Odijk, Jan  and
-      Piperidis, Stelios",
     booktitle = "Proceedings of the Twelfth Language Resources and Evaluation Conference",
-    month = may,
     year = "2020",
-    address = "Marseille, France",
-    publisher = "European Language Resources Association",
     url = "https://aclanthology.org/2020.lrec-1.873/",
     pages = "7060--7068",
-    language = "eng",
     ISBN = "979-10-95546-34-4"
 }
 ```
